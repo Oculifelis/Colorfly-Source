@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "color",
+  "version": "${version}",
+  "name": "Colorfly (Unofficial)",
+  "description": "Unofficial port of Colorfly by feDoran. Glowing greenflies and blueflies, bottles and lanterns.",
+  "authors": [
+    "feDoran",
+    "Oculifelis"
+  ],
+  "license": "MIT",
+  "icon": "assets/color/icon.png",
+  "environment": "*",
+  "contact": {
+    "homepage": "https://www.curseforge.com/minecraft/mc-mods/colorfly-unofficial",
+    "sources": "https://github.com/Oculifelis/Colorfly"
+  },
+  "entrypoints": {
+    "main": [
+      "net.local.color.fabric.ColorflyFabric"
+    ],
+    "client": [
+      "net.local.color.fabric.ColorflyFabricClient"
+    ]
+  },
+  "mixins": [
+    "color.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${fabric_loader_version}",
+    "minecraft": "${minecraft_version}",
+    "java": ">=${java_version}",
+    "fabric-api": "*"
+  },
+  "accessWidener": "color.fabric.accesswidener"
+}

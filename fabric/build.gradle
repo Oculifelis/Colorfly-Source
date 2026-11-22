@@ -1,0 +1,65 @@
+plugins {
+    id 'multiloader-loader'
+    id 'net.fabricmc.fabric-loom'
+}
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+}
+
+loom {
+    def aw = file("src/main/resources/${mod_id}.fabric.accesswidener")
+    if (aw.exists()) {
+        accessWidenerPath.set(aw)
+    }
+    runs {
+        client {
+            client()
+            setConfigName('Fabric Client')
+            ideConfigGenerated(true)
+            runDir('runs/client')
+        }
+        server {
+            server()
+            setConfigName('Fabric Server')
+            ideConfigGenerated(true)
+            runDir('runs/server')
+        }
+    }
+}
+
+// Implement mcgradleconventions loader attribute
+def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)
+['apiElements', 'runtimeElements', 'sourcesElements', 'javadocElements', 'includeInternal', 'modCompileClasspath'].each { variant ->
+    configurations.matching { it.name == variant }.configureEach {
+        attributes {
+            attribute(loaderAttribute, 'fabric')
+        }
+    }
+}
+sourceSets.configureEach {
+    [it.compileClasspathConfigurationName, it.runtimeClasspathConfigurationName].each { variant->
+        configurations.named("$variant") {
+            attributes {
+                attribute(loaderAttribute, 'fabric')
+            }
+        }
+    }
+}
+
+tasks.register('exportTestLaunch') {
+    def gameRuns = ['client','server'].collect { tasks.named('run' + it.capitalize()).get() }
+    dependsOn gameRuns.collectMany { it.taskDependencies.getDependencies(it) }
+    doLast {
+        gameRuns.each { run ->
+            def side = run.name.substring(3).toLowerCase()
+            def cp = (run.hasProperty('classpathProvider') ? run.classpathProvider : run.classpath)
+            def jvm = run.jvmArgs + run.jvmArgumentProviders.collectMany { it.asArguments() as List }
+            def args = run.args + run.argumentProviders.collectMany { it.asArguments() as List }
+            def out = [classpath: cp.files.findAll { it.isFile() && it.name.endsWith('.jar') }.collect { it.absolutePath },
+                jvm: jvm, args: args, main: run.mainClass.get(), environment: (run.hasProperty('environmentProperty') ? run.environmentProperty.get() : [:])]
+            file("${buildDir}/test-${side}.json").text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(out))
+        }
+    }
+}

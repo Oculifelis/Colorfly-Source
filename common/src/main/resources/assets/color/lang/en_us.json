@@ -1,0 +1,16 @@
+{
+  "itemGroup.color.colorfly": "Colorfly",
+
+  "item.color.greenfly_spawn_egg": "Greenfly Spawn Egg",
+  "item.color.bluefly_spawn_egg": "Bluefly Spawn Egg",
+
+  "item.color.greenfly_bottle": "Greenfly Bottle",
+  "item.color.bluefly_bottle": "Bluefly Bottle",
+
+  "block.color.greenfly_lantern": "Greenfly Lantern",
+  "block.color.bluefly_lantern": "Bluefly Lantern",
+
+  "item.minecraft.potion.effect.glowing_potion": "Potion of Glowing",
+  "item.minecraft.splash_potion.effect.glowing_potion": "Splash Potion of Glowing",
+  "item.minecraft.lingering_potion.effect.glowing_potion": "Lingering Potion of Glowing"
+}
