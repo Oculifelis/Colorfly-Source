@@ -15,7 +15,6 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
-import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
@@ -29,7 +28,6 @@ public class ColorflyNeoForge {
         bus.addListener(ColorflyNeoForge::attributes);
         bus.addListener(ColorflyNeoForge::spawnPlacements);
         bus.addListener(ColorflyNeoForge::creativeTabs);
-        NeoForge.EVENT_BUS.addListener((RegisterBrewingRecipesEvent event) -> ModPotions.addMixes(event.getBuilder()));
     }
 
     static void attributes(EntityAttributeCreationEvent event) {

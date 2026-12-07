@@ -19,6 +19,11 @@ loom {
             setConfigName('Fabric Client')
             ideConfigGenerated(true)
             runDir('runs/client')
+            if (project.hasProperty('hiddenTest')) {
+                vmArg("-Dhidekit.probe=${mod_id}")
+                vmArg("-Dporttest.mod=${mod_id}")
+                programArgs('--quickPlaySingleplayer', 'colorflytest')
+            }
         }
         server {
             server()

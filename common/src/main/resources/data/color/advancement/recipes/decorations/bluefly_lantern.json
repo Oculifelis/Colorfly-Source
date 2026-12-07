@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "color:bluefly_lantern"
+        "recipes": "color:bluefly_lantern"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

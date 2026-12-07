@@ -28,7 +28,7 @@ public final class ModBlocks {
                 .sound(SoundType.LANTERN)
                 .lightLevel(state -> 12)
                 .noOcclusion()
-                .pushReaction(PushReaction.DESTROY);
+                .pushReaction(PushReaction.POPPED);
         return Registry.register(BuiltInRegistries.BLOCK, key, new LanternBlock(props));
     }
 

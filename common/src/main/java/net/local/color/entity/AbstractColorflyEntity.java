@@ -299,7 +299,7 @@ public abstract class AbstractColorflyEntity extends TamableAnimal {
             held.shrink(1);
             this.discard();
             if (!player.getInventory().add(new ItemStack(bottle))) {
-                player.drop(new ItemStack(bottle), false);
+                player.drop(new ItemStack(bottle), false, net.minecraft.util.Prediction.SERVER_ONLY);
             }
             return true;
         }

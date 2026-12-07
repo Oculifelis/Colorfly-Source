@@ -7,7 +7,7 @@ version="${version}"
 displayName="Colorfly (Unofficial)"
 displayURL="https://www.curseforge.com/minecraft/mc-mods/colorfly-unofficial"
 authors="feDoran, Oculifelis"
-logoFile="assets/color/icon.png"
+iconFile="assets/color/icon.png"
 description='''Unofficial port of feDoran's Colorfly. Glowing greenflies and blueflies, bottles and lanterns.'''
 [[mixins]]
 config="color.mixins.json"

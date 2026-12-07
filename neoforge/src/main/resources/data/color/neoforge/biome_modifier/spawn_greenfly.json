@@ -2,6 +2,14 @@
   "type": "neoforge:add_spawns",
   "biomes": "#color:spawns_greenfly",
   "spawners": [
-    { "type": "color:greenfly", "weight": 10, "minCount": 10, "maxCount": 15 }
+    {
+      "type": "color:greenfly",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 10,
+        "max_inclusive": 15
+      },
+      "weight": 10
+    }
   ]
 }

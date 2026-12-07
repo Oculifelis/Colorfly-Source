@@ -63,7 +63,7 @@ public class ColorflyRenderer<T extends AbstractColorflyEntity> extends EntityRe
     @Override
     public void submit(ColorflyRenderState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
         pose.pushPose();
-        pose.mulPose(Axis.YP.rotationDegrees(180.0F - state.bodyRot));
+        pose.rotate(Axis.YP.rotationDegrees(180.0F - state.bodyRot));
         int light = state.lightCoords;
         int overlay = state.overlay;
         float[] anim = state.animOffset.clone();

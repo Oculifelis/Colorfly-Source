@@ -5,7 +5,6 @@ import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
-import net.fabricmc.fabric.api.registry.FabricPotionBrewingBuilder;
 import net.local.color.Colorfly;
 import net.local.color.ModCreativeTab;
 import net.local.color.ModEntities;
@@ -34,7 +33,6 @@ public class ColorflyFabric implements ModInitializer {
         BiomeModifications.addSpawn(BiomeSelectors.tag(ModTags.SPAWNS_GREENFLY), MobCategory.AMBIENT, ModEntities.GREENFLY, 10, 10, 15);
         BiomeModifications.addSpawn(BiomeSelectors.tag(ModTags.SPAWNS_BLUEFLY), MobCategory.AMBIENT, ModEntities.BLUEFLY, 1, 1, 3);
 
-        FabricPotionBrewingBuilder.BUILD.register(ModPotions::addMixes);
 
         CreativeModeTabEvents.modifyOutputEvent(ModCreativeTab.INGREDIENTS)
                 .register(out -> out.insertAfter(ModCreativeTab.INGREDIENTS_AFTER, ModCreativeTab.ingredients()));
