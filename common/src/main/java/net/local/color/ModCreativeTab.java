@@ -3,7 +3,7 @@ package net.local.color;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -38,7 +38,7 @@ public final class ModCreativeTab {
     private ModCreativeTab() {}
 
     private static ResourceKey<CreativeModeTab> vanilla(String name) {
-        return ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.withDefaultNamespace(name));
+        return ResourceKey.create(Registries.CREATIVE_MODE_TAB, ResourceLocation.withDefaultNamespace(name));
     }
 
     public static ItemLike[] ingredients() { return new ItemLike[]{ModItems.GREENFLY_BOTTLE, ModItems.BLUEFLY_BOTTLE}; }

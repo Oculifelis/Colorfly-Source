@@ -3,9 +3,9 @@ package net.local.color.fabric;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
-import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
-import net.fabricmc.fabric.api.registry.FabricPotionBrewingBuilder;
+import net.fabricmc.fabric.api.registry.FabricBrewingRecipeRegistryBuilder;
 import net.local.color.Colorfly;
 import net.local.color.ModCreativeTab;
 import net.local.color.ModEntities;
@@ -34,13 +34,13 @@ public class ColorflyFabric implements ModInitializer {
         BiomeModifications.addSpawn(BiomeSelectors.tag(ModTags.SPAWNS_GREENFLY), MobCategory.AMBIENT, ModEntities.GREENFLY, 10, 10, 15);
         BiomeModifications.addSpawn(BiomeSelectors.tag(ModTags.SPAWNS_BLUEFLY), MobCategory.AMBIENT, ModEntities.BLUEFLY, 1, 1, 3);
 
-        FabricPotionBrewingBuilder.BUILD.register(ModPotions::addMixes);
+        FabricBrewingRecipeRegistryBuilder.BUILD.register(ModPotions::addMixes);
 
-        CreativeModeTabEvents.modifyOutputEvent(ModCreativeTab.INGREDIENTS)
-                .register(out -> out.insertAfter(ModCreativeTab.INGREDIENTS_AFTER, ModCreativeTab.ingredients()));
-        CreativeModeTabEvents.modifyOutputEvent(ModCreativeTab.FUNCTIONAL_BLOCKS)
-                .register(out -> out.insertAfter(ModCreativeTab.FUNCTIONAL_AFTER, ModCreativeTab.functional()));
-        CreativeModeTabEvents.modifyOutputEvent(ModCreativeTab.SPAWN_EGGS)
-                .register(out -> out.insertAfter(ModCreativeTab.SPAWN_EGGS_AFTER, ModCreativeTab.spawnEggs()));
+        ItemGroupEvents.modifyEntriesEvent(ModCreativeTab.INGREDIENTS)
+                .register(out -> out.addAfter(ModCreativeTab.INGREDIENTS_AFTER, ModCreativeTab.ingredients()));
+        ItemGroupEvents.modifyEntriesEvent(ModCreativeTab.FUNCTIONAL_BLOCKS)
+                .register(out -> out.addAfter(ModCreativeTab.FUNCTIONAL_AFTER, ModCreativeTab.functional()));
+        ItemGroupEvents.modifyEntriesEvent(ModCreativeTab.SPAWN_EGGS)
+                .register(out -> out.addAfter(ModCreativeTab.SPAWN_EGGS_AFTER, ModCreativeTab.spawnEggs()));
     }
 }

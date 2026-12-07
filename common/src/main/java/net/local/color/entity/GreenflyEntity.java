@@ -2,11 +2,10 @@ package net.local.color.entity;
 
 import net.local.color.ModItems;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.TamableAnimal;
@@ -19,7 +18,7 @@ import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.animal.frog.Frog;
-import net.minecraft.world.entity.monster.spider.Spider;
+import net.minecraft.world.entity.monster.Spider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -34,7 +33,7 @@ public class GreenflyEntity extends AbstractColorflyEntity {
         super(type, level);
         this.lookControl = new ColorflyLookControl(this);
         this.moveControl = new FlyingMoveControl(this, 0, true);
-        this.setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, -1.0F);
+        this.setPathfindingMalus(PathType.DANGER_FIRE, -1.0F);
         this.setPathfindingMalus(PathType.WATER, -1.0F);
         this.setPathfindingMalus(PathType.WATER_BORDER, 16.0F);
         this.setPathfindingMalus(PathType.COCOA, -1.0F);
@@ -42,11 +41,11 @@ public class GreenflyEntity extends AbstractColorflyEntity {
     }
 
     @Override
-    public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason, @Nullable SpawnGroupData data) {
+    public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData data) {
         this.setSilent(true);
         this.ticksSinceStateChange = 0;
         this.ticksAnimDelay = 0;
-        if (reason == EntitySpawnReason.BUCKET) {
+        if (reason == MobSpawnType.BUCKET) {
             this.setFromBottle(true);
         }
         return super.finalizeSpawn(level, difficulty, reason, data);
@@ -99,9 +98,9 @@ public class GreenflyEntity extends AbstractColorflyEntity {
     }
 
     @Override
-    protected void customServerAiStep(ServerLevel level) {
+    protected void customServerAiStep() {
         // The original greenfly runs the shared blink step and then a faster one of its own each tick.
-        super.customServerAiStep(level);
+        super.customServerAiStep();
         this.blinkTick(3);
         this.stateControl();
         ++this.ticksSinceStateChange;
