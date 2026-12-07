@@ -1,0 +1,12 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": "#color:spawns_greenfly",
+  "spawners": [
+    {
+      "type": "color:greenfly",
+      "weight": 10,
+      "minCount": 10,
+      "maxCount": 15
+    }
+  ]
+}

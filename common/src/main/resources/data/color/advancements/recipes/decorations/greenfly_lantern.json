@@ -1,11 +1,13 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_bluefly_bottle": {
+    "has_greenfly_bottle": {
       "conditions": {
         "items": [
           {
-            "items": "color:bluefly_bottle"
+            "items": [
+              "color:greenfly_bottle"
+            ]
           }
         ]
       },
@@ -15,7 +17,9 @@
       "conditions": {
         "items": [
           {
-            "items": "minecraft:iron_nugget"
+            "items": [
+              "minecraft:iron_nugget"
+            ]
           }
         ]
       },
@@ -23,7 +27,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "color:bluefly_lantern"
+        "recipe": "color:greenfly_lantern"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -31,13 +35,13 @@
   "requirements": [
     [
       "has_iron_nugget",
-      "has_bluefly_bottle",
+      "has_greenfly_bottle",
       "has_the_recipe"
     ]
   ],
   "rewards": {
     "recipes": [
-      "color:bluefly_lantern"
+      "color:greenfly_lantern"
     ]
   }
 }

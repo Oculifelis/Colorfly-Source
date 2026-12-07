@@ -4,7 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -31,7 +31,7 @@ public class ColorflyBottleItem extends Item {
         BlockPos pos = context.getClickedPos();
         Direction side = context.getClickedFace();
         BlockPos spawnPos = level.getBlockState(pos).getCollisionShape(level, pos).isEmpty() ? pos : pos.relative(side);
-        if (this.type.spawn(server, stack, context.getPlayer(), spawnPos, EntitySpawnReason.BUCKET, true,
+        if (this.type.spawn(server, stack, context.getPlayer(), spawnPos, MobSpawnType.BUCKET, true,
                 !pos.equals(spawnPos) && side == Direction.UP) != null) {
             stack.shrink(1);
             level.gameEvent(context.getPlayer(), GameEvent.ENTITY_PLACE, pos);

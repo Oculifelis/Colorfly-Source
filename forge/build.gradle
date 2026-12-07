@@ -1,0 +1,63 @@
+plugins {
+    id 'multiloader-loader'
+    id 'net.neoforged.moddev.legacyforge'
+}
+
+mixin {
+    add(sourceSets.main, "${mod_id}.refmap.json")
+    config("${mod_id}.mixins.json")
+}
+
+legacyForge {
+    version = "${minecraft_version}-${forge_version}"
+    def at = file('src/main/resources/META-INF/accesstransformer.cfg')
+    if (at.exists()) {
+        accessTransformers.from(at.absolutePath)
+    }
+    parchment {
+        minecraftVersion = parchment_minecraft
+        mappingsVersion = parchment_version
+    }
+    runs {
+        client {
+            client()
+            gameDirectory = project.file('runs/client')
+        }
+        server {
+            server()
+            gameDirectory = project.file('runs/server')
+        }
+    }
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+dependencies {
+    annotationProcessor("org.spongepowered:mixin:0.8.5:processor")
+}
+
+jar {
+    finalizedBy('reobfJar')
+    manifest.attributes([
+            "MixinConfigs": "${mod_id}.mixins.json"
+    ])
+}
+
+tasks.register('exportTestLaunch') {
+    def gameRuns = ['client','server'].collect { tasks.named('run' + it.capitalize()).get() }
+    dependsOn gameRuns.collectMany { it.taskDependencies.getDependencies(it) }
+    doLast {
+        gameRuns.each { run ->
+            def side = run.name.substring(3).toLowerCase()
+            def cp = (run.hasProperty('classpathProvider') ? run.classpathProvider : run.classpath)
+            def jvm = run.jvmArgs + run.jvmArgumentProviders.collectMany { it.asArguments() as List }
+            def args = run.args + run.argumentProviders.collectMany { it.asArguments() as List }
+            def out = [classpath: cp.files.findAll { it.isFile() && it.name.endsWith('.jar') }.collect { it.absolutePath },
+                jvm: jvm, args: args, main: run.mainClass.get(), environment: (run.hasProperty('environmentProperty') ? run.environmentProperty.get() : [:])]
+            file("${buildDir}/test-${side}.json").text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(out))
+        }
+    }
+}

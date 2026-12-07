@@ -4,6 +4,7 @@ import java.util.Set;
 import net.local.color.ModTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -15,7 +16,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
@@ -33,11 +34,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.LeavesBlock;
-import net.minecraft.world.level.block.VegetationBlock;
+import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.WebBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -83,23 +82,33 @@ public abstract class AbstractColorflyEntity extends TamableAnimal {
                 .add(Attributes.MOVEMENT_SPEED, 0.1);
     }
 
+    @Override
+    protected float getStandingEyeHeight(net.minecraft.world.entity.Pose pose, net.minecraft.world.entity.EntityDimensions dimensions) {
+        return dimensions.height * 0.5F;
+    }
+
+    @Override
+    public boolean canBreatheUnderwater() {
+        return true;
+    }
+
     // Saved and synced data
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(SCARED, false);
-        builder.define(FROM_BOTTLE, false);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(SCARED, false);
+        this.entityData.define(FROM_BOTTLE, false);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput input) {
+    public void readAdditionalSaveData(CompoundTag input) {
         super.readAdditionalSaveData(input);
-        this.entityData.set(SCARED, input.getBooleanOr("Scared", false));
-        this.setFromBottle(input.getBooleanOr("FromBottle", false));
+        this.entityData.set(SCARED, input.getBoolean("Scared"));
+        this.setFromBottle(input.getBoolean("FromBottle"));
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
+    public void addAdditionalSaveData(CompoundTag output) {
         super.addAdditionalSaveData(output);
         output.putBoolean("Scared", this.entityData.get(SCARED));
         output.putBoolean("FromBottle", this.isFromBottle());
@@ -146,7 +155,7 @@ public abstract class AbstractColorflyEntity extends TamableAnimal {
 
     /** Picks the signal: SOS near a trapped fly, the nearest mob's signal, weather at night, or the glow. */
     public int setBlink() {
-        long time = this.level().getOverworldClockTime() % 24000;
+        long time = this.level().getDayTime() % 24000;
         int morse = GLOW;
         if (!(this.level() instanceof ServerLevel sl)) return morse;
         if (sl.getNearestEntity(PathfinderMob.class, CLOSE_ENTITY_PREDICATE, this, this.getX(), this.getY(), this.getZ(),
@@ -177,7 +186,7 @@ public abstract class AbstractColorflyEntity extends TamableAnimal {
     }
 
     public boolean canBlink() {
-        long time = this.level().getOverworldClockTime() % 24000;
+        long time = this.level().getDayTime() % 24000;
         int light = this.level().getMaxLocalRawBrightness(this.blockPosition());
         if (!this.isScared() && this.ticksSinceScared >= 100) {
             return (time <= 1000 || time >= 13000) || this.level().isRaining() || this.level().isThundering() || light < 10 || this.inCobweb();
@@ -187,8 +196,8 @@ public abstract class AbstractColorflyEntity extends TamableAnimal {
 
     // Tick
     @Override
-    protected void customServerAiStep(ServerLevel level) {
-        super.customServerAiStep(level);
+    protected void customServerAiStep() {
+        super.customServerAiStep();
         this.blinkTick(19);
     }
 
@@ -237,7 +246,7 @@ public abstract class AbstractColorflyEntity extends TamableAnimal {
             } else {
                 this.timer = 100;
                 BlockPos pos = this.mob.blockPosition();
-                return level.isBrightOutside() && level.canSeeSky(pos) && !((ServerLevel) level).isVillage(pos) && this.setWantedPos();
+                return level.isDay() && level.canSeeSky(pos) && !((ServerLevel) level).isVillage(pos) && this.setWantedPos();
             }
         }
     }
@@ -280,7 +289,7 @@ public abstract class AbstractColorflyEntity extends TamableAnimal {
                     Mth.floor(this.mob.getX() + 3.0), Mth.floor(this.mob.getY() + 3.0), Mth.floor(this.mob.getZ() + 3.0))) {
                 if (origin.equals(pos)) continue;
                 BlockState state = level.getBlockState(below.setWithOffset(pos, Direction.DOWN));
-                boolean organic = state.getBlock() instanceof LeavesBlock || state.getBlock() instanceof VegetationBlock;
+                boolean organic = state.getBlock() instanceof LeavesBlock || state.getBlock() instanceof BushBlock;
                 if (organic && level.isEmptyBlock(pos) && level.isEmptyBlock(above.setWithOffset(pos, Direction.UP))) {
                     double dx = pos.getX() - this.mob.getX();
                     double dy = pos.getY() - this.mob.getY();
@@ -308,7 +317,7 @@ public abstract class AbstractColorflyEntity extends TamableAnimal {
 
     // Damage
     @Override
-    public boolean causeFallDamage(double fallDistance, float multiplier, DamageSource source) {
+    public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
         return false;
     }
 
@@ -327,13 +336,8 @@ public abstract class AbstractColorflyEntity extends TamableAnimal {
     }
 
     @Override
-    public boolean canBeLeashed() {
+    public boolean canBeLeashed(net.minecraft.world.entity.player.Player player) {
         return false;
-    }
-
-    @Override
-    public boolean canBreatheUnderwater() {
-        return true;
     }
 
     @Override
@@ -342,7 +346,7 @@ public abstract class AbstractColorflyEntity extends TamableAnimal {
     }
 
     @Override
-    protected int getBaseExperienceReward(ServerLevel level) {
+    public int getExperienceReward() {
         return 0;
     }
 
@@ -390,7 +394,7 @@ public abstract class AbstractColorflyEntity extends TamableAnimal {
 
     // Spawning
     public static boolean isDark(ServerLevelAccessor level) {
-        long time = level.getLevel().getDefaultClockTime() % 24000;
+        long time = level.getLevel().getDayTime() % 24000;
         return time <= 1000 || time >= 13000;
     }
 
@@ -404,10 +408,10 @@ public abstract class AbstractColorflyEntity extends TamableAnimal {
         return !this.hasCustomName() && !this.isFromBottle();
     }
 
-    public static <T extends Mob> boolean canSpawn(EntityType<T> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos, RandomSource random) {
+    public static <T extends Mob> boolean canSpawn(EntityType<T> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
         if (!isDark(level)) {
             return false;
         }
-        return reason == EntitySpawnReason.SPAWNER || level.getBlockState(pos.below()).is(ModTags.COLORFLY_SPAWNABLE_ON);
+        return reason == MobSpawnType.SPAWNER || level.getBlockState(pos.below()).is(ModTags.COLORFLY_SPAWNABLE_ON);
     }
 }

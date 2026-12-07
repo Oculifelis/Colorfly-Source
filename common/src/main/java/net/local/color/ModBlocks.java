@@ -1,9 +1,6 @@
 package net.local.color;
 
-import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.SoundType;
@@ -18,10 +15,8 @@ public final class ModBlocks {
     private ModBlocks() {}
 
     private static Block register(String name) {
-        ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, Colorfly.id(name));
         // Same shapes, hanging and waterlogged states as the original lantern block; strength 4, needs a tool, light 12.
         BlockBehaviour.Properties props = BlockBehaviour.Properties.of()
-                .setId(key)
                 .mapColor(MapColor.METAL)
                 .strength(4.0F)
                 .requiresCorrectToolForDrops()
@@ -29,7 +24,7 @@ public final class ModBlocks {
                 .lightLevel(state -> 12)
                 .noOcclusion()
                 .pushReaction(PushReaction.DESTROY);
-        return Registry.register(BuiltInRegistries.BLOCK, key, new LanternBlock(props));
+        return Reg.add(BuiltInRegistries.BLOCK, Colorfly.id(name), new LanternBlock(props));
     }
 
     public static void initialize() {}
